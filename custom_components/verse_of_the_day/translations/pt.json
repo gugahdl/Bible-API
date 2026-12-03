@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Versículo do Dia",
-        "description": "Informe a App Key da Plataforma YouVersion. Crie uma conta de desenvolvedor gratuita e registre um aplicativo em https://developers.youversion.com para obter uma, e escolha o idioma em que as versões da Bíblia devem ser listadas. Você escolhe a(s) versão(ões) na próxima tela — a App Key só é pedida aqui, uma vez.",
+        "description": "Informe a App Key da Plataforma YouVersion. Crie uma conta de desenvolvedor gratuita e registre um aplicativo em {developer_url} para obter uma, e escolha o idioma em que as versões da Bíblia devem ser listadas. Você escolhe a(s) versão(ões) na próxima tela — a App Key só é pedida aqui, uma vez.",
         "data": {
           "app_key": "App Key",
           "language": "Idioma"

@@ -33,6 +33,8 @@ CONF_VERSION_NAME = "version_name"
 API_BASE_URL = "https://api.youversion.com/v1"
 API_KEY_HEADER = "X-YVP-App-Key"
 API_USER_AGENT = "HomeAssistant-BibleVerseOfTheDay"
+# Where users register an app to get their own App Key.
+DEVELOPER_URL = "https://developers.youversion.com"
 
 # Default Bible version id. 129 = "Nova Versão Internacional – Português".
 # Always overridden by the user's selection in the config flow.

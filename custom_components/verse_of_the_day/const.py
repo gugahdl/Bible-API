@@ -7,7 +7,7 @@ from datetime import timedelta
 # client of the YouVersion Platform API and should not be named after that
 # company. Renaming this changes the integration's identity in Home
 # Assistant: existing config entries under the old domain will not carry
-# over automatically (see MIGRATION notes in the repo).
+# over automatically (see "Upgrading from an older release" in the README).
 DOMAIN = "verse_of_the_day"
 PLATFORMS = ["sensor"]
 

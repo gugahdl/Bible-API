@@ -23,8 +23,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import aiohttp_client
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.device_registry import DeviceEntryType
-from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
@@ -53,6 +52,16 @@ _REQUEST_TIMEOUT = 15
 # would otherwise leave the sensor "unavailable" until the next poll).
 _RETRY_ATTEMPTS = 3
 _RETRY_DELAY = 5  # seconds between attempts
+
+# Documented path of the verse-of-the-day endpoint
+# (https://developers.youversion.com/api/verse-of-the-days). Older releases of
+# this integration called the underscore spelling; it is kept only as a
+# fallback in case the API ever answers 404 for the documented one.
+_VOTD_PATHS = ("/verse-of-the-days/{day}", "/verse_of_the_days/{day}")
+
+
+class _NotFound(UpdateFailed):
+    """Raised when the API answers HTTP 404."""
 
 
 def _strip_html(raw_html: str | None) -> str:
@@ -150,6 +159,10 @@ class VerseOfTheDayCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._app_key = app_key
         self._version_id = version_id
         self._session = aiohttp_client.async_get_clientsession(hass)
+        # Publisher copyright text for this Bible version. Fetched once and
+        # reused: it rarely changes and the license requires showing it.
+        self._copyright: str | None = None
+        self._copyright_fetched = False
 
     @property
     def _headers(self) -> dict[str, str]:
@@ -206,6 +219,8 @@ class VerseOfTheDayCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 f"YouVersion rejected the app key (HTTP {status}). "
                 "Check the App Key in the integration options."
             )
+        if status == 404:
+            raise _NotFound(f"YouVersion API returned HTTP 404 for {path}")
         if status == 429:
             raise UpdateFailed("YouVersion rate limit reached (HTTP 429)")
         if status is not None and status >= 400:
@@ -234,7 +249,7 @@ class VerseOfTheDayCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         day = dt_util.now().timetuple().tm_yday
 
         # 1) Which passage is the verse of the day for this day-of-year.
-        votd = await self._get_json(f"/verse_of_the_days/{day}")
+        votd = await self._get_votd(day)
         passage_id = votd.get("passage_id")
         if not passage_id:
             raise UpdateFailed(
@@ -262,6 +277,10 @@ class VerseOfTheDayCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         text_content = text_resp.get("content") or _strip_html(html_content)
 
+        # 4) Copyright / attribution of the Bible version (once).
+        if not self._copyright_fetched:
+            await self._fetch_copyright()
+
         return {
             "day": day,
             "passage_id": passage_id,
@@ -269,7 +288,39 @@ class VerseOfTheDayCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "text": text_content,
             "html": html_content,
             "version_id": self._version_id,
+            "copyright": self._copyright,
         }
+
+    async def _get_votd(self, day: int) -> dict[str, Any]:
+        """Return the verse-of-the-day record for ``day`` (1-366)."""
+        last_err: _NotFound | None = None
+        for template in _VOTD_PATHS:
+            try:
+                return await self._get_json(template.format(day=day))
+            except _NotFound as err:
+                last_err = err
+        assert last_err is not None
+        raise last_err
+
+    async def _fetch_copyright(self) -> None:
+        """Fetch the version's copyright text from ``GET /bibles/{id}``.
+
+        YouVersion asks apps to always show the version's copyright
+        attribution next to Bible text. The API exposes it on the Bible
+        object (``copyright``, falling back to ``promotional_content``), not
+        on passages. A failure here is logged and retried on the next update
+        instead of failing the whole update.
+        """
+        try:
+            bible = await self._get_json(f"/bibles/{self._version_id}")
+        except UpdateFailed as err:
+            _LOGGER.debug(
+                "Could not fetch copyright for Bible %s: %s", self._version_id, err
+            )
+            return
+        raw = bible.get("copyright") or bible.get("promotional_content")
+        self._copyright = _strip_html(raw) or None
+        self._copyright_fetched = True
 
 
 class VerseOfTheDaySensor(
@@ -331,6 +382,7 @@ class VerseOfTheDaySensor(
             "passage_id": passage_id,
             "day": data.get("day"),
             "version_id": self._version_id,
+            "copyright": data.get("copyright"),
             "url": (
                 f"https://www.bible.com/bible/{self._version_id}/{passage_id}"
                 if passage_id

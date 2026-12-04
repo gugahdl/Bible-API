@@ -48,8 +48,13 @@ async def _async_register_card(hass: HomeAssistant) -> None:
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the integration's actions (once, for all entries)."""
+    """Register the actions and the card (once, for all entries).
+
+    The card is registered here, not per entry, so it shows up in the
+    dashboard's card picker even while an entry is still retrying setup.
+    """
     async_register_services(hass)
+    await _async_register_card(hass)
     return True
 
 
@@ -61,7 +66,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     from .sensor import async_create_coordinators
 
     hass.data[DOMAIN][entry.entry_id] = await async_create_coordinators(hass, entry)
-    await _async_register_card(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True

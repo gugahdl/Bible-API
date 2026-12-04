@@ -18,6 +18,7 @@
 - **Download diagnostics** with the App Key and verse text hidden.
 - Card name and description in the card picker follow the browser language.
 - README in Portuguese (`README.pt-BR.md`), privacy section, this changelog.
+- Integration icon in `custom_components/verse_of_the_day/brand/` (shown by Home Assistant 2026.3 and later).
 
 **Português**
 - **Imagem do versículo:** nova entidade de imagem por versão com a arte do dia da YouVersion (quando houver no seu idioma), mais `image_url` / `image_attribution` no sensor.
@@ -33,6 +34,7 @@
 - **Baixar diagnóstico** com a App Key e o texto do versículo escondidos.
 - Nome e descrição do card na lista de cards seguem o idioma do navegador.
 - README em português (`README.pt-BR.md`), seção de privacidade, este changelog.
+- Ícone da integração em `custom_components/verse_of_the_day/brand/` (aparece no Home Assistant 2026.3 ou mais novo).
 
 ## 3.2.0
 

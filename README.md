@@ -106,6 +106,29 @@ One sensor is created per tracked version, named e.g.
 
 ---
 
+## Lovelace — built-in card
+
+The integration ships its own card and loads it for you, so there's nothing
+extra to install from HACS. Edit a dashboard, click **Add card**, search for
+**Verse of the Day**, pick the sensor and a style. Or paste this YAML:
+
+```yaml
+type: custom:verse-of-the-day-card
+entity: sensor.nvi_verse_of_the_day
+style: elegant        # classic | elegant | compact
+show_link: true       # "open in the Bible" link
+show_copyright: true  # the Bible version's copyright line
+```
+
+| Style | Looks like |
+|---|---|
+| `classic` | Plain card in your theme's colours, large italic verse. |
+| `elegant` | Blue/purple gradient, serif verse, reference in gold. |
+| `compact` | One row with an icon, good for phone dashboards. Tap opens details. |
+
+After updating the integration, refresh the browser (or clear its cache)
+if the card doesn't show up straight away.
+
 ## Lovelace — Markdown card
 
 ```yaml

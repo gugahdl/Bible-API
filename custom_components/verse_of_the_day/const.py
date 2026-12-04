@@ -11,6 +11,11 @@ from datetime import timedelta
 DOMAIN = "verse_of_the_day"
 PLATFORMS = ["sensor"]
 
+# Bundled Lovelace card (custom:verse-of-the-day-card), served by the
+# integration itself so users don't need a separate HACS frontend plugin.
+CARD_URL_BASE = "/verse_of_the_day"
+CARD_FILENAME = "verse-of-the-day-card.js"
+
 # Config-entry data keys
 CONF_APP_KEY = "app_key"
 CONF_LANGUAGE = "language"

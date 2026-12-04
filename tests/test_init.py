@@ -106,3 +106,36 @@ async def test_votd_falls_back_to_legacy_path(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert hass.states.get("sensor.nvi_verse_of_the_day").state == "Salmos 23:1"
+
+
+async def test_card_registered_once(hass: HomeAssistant) -> None:
+    """The bundled card is served and added to the frontend only once."""
+    from unittest.mock import AsyncMock, MagicMock, patch
+
+    from custom_components.verse_of_the_day import _async_register_card
+
+    hass.http = MagicMock(async_register_static_paths=AsyncMock())
+    hass.config.components.add("frontend")
+    with patch(
+        "custom_components.verse_of_the_day.add_extra_js_url"
+    ) as add_js:
+        await _async_register_card(hass)
+        await _async_register_card(hass)
+
+    hass.http.async_register_static_paths.assert_awaited_once()
+    config = hass.http.async_register_static_paths.call_args.args[0][0]
+    assert config.url_path == "/verse_of_the_day/verse-of-the-day-card.js"
+    assert config.path.endswith("frontend/verse-of-the-day-card.js")
+    add_js.assert_called_once()
+    assert add_js.call_args.args[1].startswith(
+        "/verse_of_the_day/verse-of-the-day-card.js?v="
+    )
+
+
+async def test_card_skipped_without_frontend(hass: HomeAssistant) -> None:
+    """Without http/frontend the integration still loads, minus the card."""
+    from custom_components.verse_of_the_day import _async_register_card
+
+    hass.http = None
+    await _async_register_card(hass)
+    assert not hass.data.get(DOMAIN, {}).get("card_registered")

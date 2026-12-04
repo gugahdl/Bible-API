@@ -1,7 +1,13 @@
 {
   "domain": "verse_of_the_day",
   "name": "Bible Verse of the Day",
-  "codeowners": ["@gugahdl"],
+  "after_dependencies": [
+    "frontend",
+    "http"
+  ],
+  "codeowners": [
+    "@gugahdl"
+  ],
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/gugahdl/Bible-API",
@@ -9,5 +15,5 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/gugahdl/Bible-API/issues",
   "requirements": [],
-  "version": "3.1.0"
+  "version": "3.2.0"
 }

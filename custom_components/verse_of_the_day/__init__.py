@@ -7,11 +7,16 @@ from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
 from .const import CARD_FILENAME, CARD_URL_BASE, DOMAIN, PLATFORMS
 from .helpers import entry_versions, sensor_unique_id
+from .services import async_register_services
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 _CARD_REGISTERED = "card_registered"
 
@@ -40,6 +45,12 @@ async def _async_register_card(hass: HomeAssistant) -> None:
     add_extra_js_url(
         hass, f"{CARD_URL_BASE}/{CARD_FILENAME}?v={integration.version}"
     )
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the integration's actions (once, for all entries)."""
+    async_register_services(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

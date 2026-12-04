@@ -1,0 +1,12 @@
+get_passage:
+  fields:
+    passage:
+      required: true
+      example: "Salmos 23:1-6"
+      selector:
+        text:
+    version:
+      required: false
+      example: "NVI"
+      selector:
+        text:

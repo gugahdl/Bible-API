@@ -39,10 +39,18 @@ from .const import (
     API_KEY_HEADER,
     API_USER_AGENT,
     CONF_APP_KEY,
+    CONF_LANGUAGE,
+    DEFAULT_LANGUAGE_RANGE,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
 )
-from .helpers import entry_version_names, entry_versions, sensor_unique_id
+from .helpers import (
+    entry_version_names,
+    entry_versions,
+    image_language_range,
+    image_unique_id,
+    sensor_unique_id,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -86,11 +94,16 @@ async def async_create_coordinators(
     re-authentication flow.
     """
     app_key = entry.data[CONF_APP_KEY]
+    language = entry.options.get(CONF_LANGUAGE, DEFAULT_LANGUAGE_RANGE)
     version_names = entry_version_names(entry)
     coordinators: dict[int, VerseOfTheDayCoordinator] = {}
     for version_id in entry_versions(entry):
         coordinator = VerseOfTheDayCoordinator(
-            hass, app_key, version_id, version_names.get(version_id, str(version_id))
+            hass,
+            app_key,
+            version_id,
+            version_names.get(version_id, str(version_id)),
+            language,
         )
         await coordinator.async_config_entry_first_refresh()
         coordinators[version_id] = coordinator
@@ -118,6 +131,8 @@ async def async_setup_entry(
             VerseOfTheDaySensor(coordinator, entry, version_id, version_name, unique_id)
         )
         keep_unique_ids.add(unique_id)
+        # The image platform's entity for the same version stays too.
+        keep_unique_ids.add(image_unique_id(entry.entry_id, version_id))
 
     async_add_entities(entities)
 
@@ -175,6 +190,7 @@ class VerseOfTheDayCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         app_key: str,
         version_id: int,
         version_name: str,
+        language: str = DEFAULT_LANGUAGE_RANGE,
     ) -> None:
         """Initialize the coordinator."""
         super().__init__(
@@ -185,6 +201,10 @@ class VerseOfTheDayCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self._app_key = app_key
         self._version_id = version_id
+        self.version_id = version_id
+        self.version_name = version_name
+        # Language of the day's verse art (image), as a BCP-47 range.
+        self._image_language = image_language_range(language)
         self._session = aiohttp_client.async_get_clientsession(hass)
         # Publisher copyright text for this Bible version. Fetched once and
         # reused: it rarely changes and the license requires showing it.
@@ -338,6 +358,12 @@ class VerseOfTheDayCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if not self._copyright_fetched:
             await self._fetch_copyright()
 
+        # 5) The day's verse art, when YouVersion has one in this language.
+        #    Nice-to-have: never fails the update.
+        image_url, image_attribution = await self._fetch_image(
+            votd.get("image_id")
+        )
+
         return {
             "date": date,
             "day": day,
@@ -347,14 +373,57 @@ class VerseOfTheDayCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "html": html_content,
             "version_id": self._version_id,
             "copyright": self._copyright,
+            "image_url": image_url,
+            "image_attribution": image_attribution,
         }
+
+    async def async_get_passage(self, passage_id: str) -> dict[str, Any]:
+        """Return any passage (``PSA.23``, ``JHN.3.16``...) in this version.
+
+        Raises ``LookupError`` when the passage doesn't exist (HTTP 404) and
+        ``UpdateFailed`` for other API errors.
+        """
+        try:
+            resp = await self._get_json(
+                f"/bibles/{self._version_id}/passages/{passage_id}",
+                params={"format": "text"},
+            )
+        except _NotFound as err:
+            raise LookupError(passage_id) from err
+        if not self._copyright_fetched:
+            await self._fetch_copyright()
+        return {
+            "reference": resp.get("reference"),
+            "text": resp.get("content"),
+            "passage_id": passage_id,
+            "version": self.version_name,
+            "version_id": self._version_id,
+            "copyright": self._copyright,
+            "url": f"https://www.bible.com/bible/{self._version_id}/{passage_id}",
+        }
+
+    async def _fetch_image(
+        self, image_id: str | None
+    ) -> tuple[str | None, str | None]:
+        """Return ``(image_url, attribution)`` for the day's verse art."""
+        if not image_id:
+            return None, None
+        try:
+            image = await self._get_json(f"/images/{image_id}")
+        except UpdateFailed as err:
+            _LOGGER.debug("Could not fetch the verse image: %s", err)
+            return None, None
+        return image.get("image_url"), image.get("attribution")
 
     async def _get_votd(self, day: int) -> dict[str, Any]:
         """Return the verse-of-the-day record for ``day`` (1-366)."""
         last_err: _NotFound | None = None
         for template in _VOTD_PATHS:
             try:
-                return await self._get_json(template.format(day=day))
+                return await self._get_json(
+                    template.format(day=day),
+                    params={"language_ranges[]": self._image_language},
+                )
             except _NotFound as err:
                 last_err = err
         assert last_err is not None
@@ -447,6 +516,8 @@ class VerseOfTheDaySensor(
             "version_id": self._version_id,
             "version": self._version_name,
             "copyright": data.get("copyright"),
+            "image_url": data.get("image_url"),
+            "image_attribution": data.get("image_attribution"),
             "url": (
                 f"https://www.bible.com/bible/{self._version_id}/{passage_id}"
                 if passage_id

@@ -111,6 +111,8 @@ botão **Configurar** da integração. A App Key só é pedida uma vez, no passo
 | `date` | `2026-08-28` | data local (fuso do Home Assistant) do versículo |
 | `version_id` | `129` | id da versão da Bíblia daquele dispositivo |
 | `version` | `NVI` | nome curto da versão |
+| `image_url` | `https://…/1080x1920.jpg` | arte do versículo do dia, quando houver |
+| `image_attribution` | `© YouVersion` | crédito da arte; mostre junto com a imagem |
 | `copyright` | `Copyright © …` | aviso de copyright da editora para aquela versão. **Mostre junto com o versículo** |
 | `url` | `https://www.bible.com/bible/129/JHN.3.16` | abre o versículo no bible.com |
 
@@ -212,6 +214,67 @@ automation:
 ```
 
 Use a sua entidade de TTS (ex.: `tts.google_translate_pt_br`) e o seu alto-falante.
+
+---
+
+## Imagem do versículo
+
+Quando a YouVersion tem uma arte do versículo do dia no seu idioma, cada
+versão ganha uma entidade de **imagem** (ex.: `image.nvi_imagem_do_versiculo`)
+com essa figura. Alguns dias ou idiomas não têm arte; aí a entidade fica
+indisponível. O atributo `attribution` traz o crédito (ex.: `© YouVersion`):
+mostre junto com a imagem. O sensor também tem o atributo `image_url`.
+
+```yaml
+type: picture-entity
+entity: image.nvi_imagem_do_versiculo
+show_state: false
+```
+
+---
+
+## Ação: buscar qualquer passagem
+
+`verse_of_the_day.get_passage` retorna qualquer passagem em uma versão que
+você acompanha. Os livros podem ser escritos em português ou inglês, por
+extenso ou abreviados: `João 3:16`, `Salmos 23`, `1 Co 13:4-7`, `Sl 23:1-6`,
+ou um código USFM como `JHN.3.16`. Intervalos de versículos precisam ficar
+dentro de um capítulo.
+
+```yaml
+script:
+  salmo_23:
+    sequence:
+      - action: verse_of_the_day.get_passage
+        data:
+          passage: "Salmos 23"
+          version: NVI      # opcional: nome curto ou id de uma versão acompanhada
+        response_variable: passagem
+      - action: notify.mobile_app_meu_celular
+        data:
+          title: "{{ passagem.reference }}"
+          message: "{{ passagem.text }} {{ passagem.copyright }}"
+```
+
+Campos da resposta: `reference`, `text`, `passage_id`, `version`,
+`version_id`, `copyright`, `url`. Teste em **Ferramentas de desenvolvedor →
+Ações**.
+
+---
+
+## Voz (Assist)
+
+Importe o blueprint, escolha o sensor do versículo e salve:
+
+[![Importar o blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fgugahdl%2FBible-API%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fverse_of_the_day%2Fassist.yaml)
+
+Depois pergunte ao Assist, em português ou inglês:
+
+- "Qual é o versículo do dia?" / "What is the verse of the day?"
+- "Leia Salmos 23" / "Read Psalm 23"
+
+A resposta termina com o copyright da versão (dá para desligar no
+blueprint, mas mantenha ligado se outras pessoas puderem ouvir).
 
 ---
 

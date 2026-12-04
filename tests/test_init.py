@@ -261,3 +261,31 @@ async def test_diagnostics_redacts_key(
     assert diag["entry"]["data"]["app_key"] == "**REDACTED**"
     assert "text" not in diag["versions"]["129"]["data"]
     assert diag["versions"]["129"]["data"]["reference"] == "João 3:16"
+
+
+async def test_verse_image(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """The day's art becomes an image entity, with its credit line."""
+    aioclient_mock.get(
+        re.compile(rf"{API_BASE_URL}/verse-of-the-days/\d+"),
+        json={"passage_id": "JHN.3.16", "image_id": "abc"},
+    )
+    aioclient_mock.get(
+        f"{API_BASE_URL}/bibles/129/passages/JHN.3.16",
+        json={"id": "JHN.3.16", "content": "texto", "reference": "João 3:16"},
+    )
+    aioclient_mock.get(f"{API_BASE_URL}/bibles/129", json={"copyright": "©"})
+    aioclient_mock.get(
+        f"{API_BASE_URL}/images/abc",
+        json={"image_url": "https://cdn.example/abc/1080x1920.jpg", "attribution": "© YouVersion"},
+    )
+    await _setup(hass)
+    images = hass.states.async_all("image")
+    assert len(images) == 1
+    assert images[0].attributes["attribution"] == "© YouVersion"
+    sensor = hass.states.get("sensor.nvi_verse_of_the_day")
+    assert sensor.attributes["image_url"] == "https://cdn.example/abc/1080x1920.jpg"
+    # The image language follows the entry language (por -> pt).
+    votd_calls = [c for c in aioclient_mock.mock_calls if "verse-of-the-days" in str(c[1])]
+    assert "language_ranges" in str(votd_calls[0][1])

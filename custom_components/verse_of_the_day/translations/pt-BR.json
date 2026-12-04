@@ -60,5 +60,45 @@
       "rate_limited": "Muitas requisições à API da YouVersion. Espere alguns minutos e tente de novo.",
       "language_changed": "Idioma alterado: a lista agora mostra as versões do novo idioma. Escolha as versões e envie de novo."
     }
+  },
+  "entity": {
+    "image": {
+      "verse_image": {
+        "name": "Imagem do versículo"
+      }
+    }
+  },
+  "services": {
+    "get_passage": {
+      "name": "Buscar passagem bíblica",
+      "description": "Retorna uma passagem da Bíblia (texto, referência, copyright) em uma das versões que você acompanha. Use com \"response_variable\" em scripts e automações.",
+      "fields": {
+        "passage": {
+          "name": "Passagem",
+          "description": "Livro, capítulo e versículos, em português ou inglês. Exemplos: \"João 3:16\", \"Salmos 23\", \"1 Co 13:4-7\", ou um código USFM como \"JHN.3.16\"."
+        },
+        "version": {
+          "name": "Versão",
+          "description": "Nome curto (ex.: NVI) ou id de uma versão que você acompanha. Vazio: a primeira."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_entry": {
+      "message": "Configure o Versículo do Dia primeiro."
+    },
+    "unknown_version": {
+      "message": "Você não acompanha uma versão chamada \"{version}\". Use o nome curto (ex.: NVI) ou o id."
+    },
+    "bad_reference": {
+      "message": "Não entendi \"{passage}\". Tente algo como \"João 3:16\" ou \"Salmos 23:1-6\"."
+    },
+    "passage_not_found": {
+      "message": "\"{passage}\" não existe nesta versão."
+    },
+    "fetch_failed": {
+      "message": "Não foi possível buscar a passagem na YouVersion: {error}"
+    }
   }
 }

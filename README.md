@@ -112,6 +112,8 @@ One sensor is created per tracked version, named e.g.
 | `date` | `2026-08-28` | local date (Home Assistant time zone) of the verse |
 | `version_id` | `129` | id of that device's Bible version |
 | `version` | `NVI` | short name of that version |
+| `image_url` | `https://…/1080x1920.jpg` | the day's verse art, when there is one |
+| `image_attribution` | `© YouVersion` | credit line for the art — show it with the picture |
 | `copyright` | `Copyright © …` | the publisher's copyright notice for that version — **display it with the verse** |
 | `url` | `https://www.bible.com/bible/129/JHN.3.16` | opens the verse on bible.com |
 
@@ -211,6 +213,65 @@ automation:
 ```
 
 Use your own TTS entity (e.g. `tts.google_translate_pt_br`) and speaker.
+
+---
+
+## Verse image
+
+When YouVersion has art for the day's verse in your language, each version
+gets an **image** entity (e.g. `image.nvi_verse_image`) with that picture.
+Some days or languages have no art; then the entity is unavailable. The
+`attribution` attribute holds the credit line (e.g. `© YouVersion`): show it
+with the picture. The sensor also exposes `image_url`.
+
+```yaml
+type: picture-entity
+entity: image.nvi_verse_image
+show_state: false
+```
+
+---
+
+## Action: get any passage
+
+`verse_of_the_day.get_passage` returns any passage in a version you track.
+Book names work in English or Portuguese, full or short: `John 3:16`,
+`Salmos 23`, `1 Cor 13:4-7`, `Sl 23:1-6`, or a USFM id like `JHN.3.16`.
+Verse ranges must stay inside one chapter.
+
+```yaml
+script:
+  psalm_23:
+    sequence:
+      - action: verse_of_the_day.get_passage
+        data:
+          passage: "Psalm 23"
+          version: NVI      # optional: short name or id of a tracked version
+        response_variable: passage
+      - action: notify.mobile_app_my_phone
+        data:
+          title: "{{ passage.reference }}"
+          message: "{{ passage.text }} {{ passage.copyright }}"
+```
+
+Response fields: `reference`, `text`, `passage_id`, `version`, `version_id`,
+`copyright`, `url`. Try it under **Developer tools → Actions**.
+
+---
+
+## Voice (Assist)
+
+Import the blueprint, pick your verse sensor, and save:
+
+[![Import the blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fgugahdl%2FBible-API%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fverse_of_the_day%2Fassist.yaml)
+
+Then ask Assist, in English or Portuguese:
+
+- "What is the verse of the day?" / "Qual é o versículo do dia?"
+- "Read Psalm 23" / "Leia Salmos 23"
+
+The answer ends with the version's copyright (you can turn that off in the
+blueprint, but please keep it on if others can hear it).
 
 ---
 

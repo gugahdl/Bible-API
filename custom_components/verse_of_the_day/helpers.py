@@ -73,9 +73,28 @@ def entry_version_names(entry: ConfigEntry) -> dict[int, str]:
     return names
 
 
+# ISO 639-3 codes used by the config flow -> BCP-47 tags used for images.
+_ISO3_TO_BCP47 = {
+    "eng": "en", "por": "pt", "spa": "es", "fra": "fr", "deu": "de",
+    "ita": "it", "nld": "nl", "pol": "pl", "rus": "ru", "ukr": "uk",
+    "tur": "tr", "ara": "ar", "zho": "zh", "jpn": "ja", "kor": "ko",
+}
+
+
+def image_language_range(language: str) -> str:
+    """Return the language range to ask for verse art in (e.g. "por" -> "pt")."""
+    code = (language or "").strip().lower()
+    return _ISO3_TO_BCP47.get(code, code or "en")
+
+
 def sensor_unique_id(entry_id: str, version_id: int) -> str:
     """Return the unique id of the sensor for one tracked version."""
     return f"{entry_id}_votd_{version_id}"
+
+
+def image_unique_id(entry_id: str, version_id: int) -> str:
+    """Return the unique id of the verse-art image for one tracked version."""
+    return f"{entry_id}_image_{version_id}"
 
 
 def versions_tracked_elsewhere(

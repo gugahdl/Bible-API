@@ -60,5 +60,45 @@
       "rate_limited": "Too many requests to the YouVersion API. Wait a few minutes and try again.",
       "language_changed": "Language changed: the list now shows the versions for the new language. Pick the versions and submit again."
     }
+  },
+  "entity": {
+    "image": {
+      "verse_image": {
+        "name": "Verse image"
+      }
+    }
+  },
+  "services": {
+    "get_passage": {
+      "name": "Get Bible passage",
+      "description": "Returns a Bible passage (text, reference, copyright) in one of the versions you track. Use it with \"response_variable\" in scripts and automations.",
+      "fields": {
+        "passage": {
+          "name": "Passage",
+          "description": "Book, chapter and verses, in English or Portuguese. Examples: \"John 3:16\", \"Salmos 23\", \"1 Cor 13:4-7\", or a USFM id like \"JHN.3.16\"."
+        },
+        "version": {
+          "name": "Version",
+          "description": "Short name (e.g. NVI) or id of a version you track. Empty: the first one."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_entry": {
+      "message": "Set up Bible Verse of the Day first."
+    },
+    "unknown_version": {
+      "message": "You don't track a version called \"{version}\". Use the short name (e.g. NVI) or the id."
+    },
+    "bad_reference": {
+      "message": "Couldn't understand \"{passage}\". Try something like \"John 3:16\" or \"Salmos 23:1-6\"."
+    },
+    "passage_not_found": {
+      "message": "\"{passage}\" doesn't exist in this version."
+    },
+    "fetch_failed": {
+      "message": "Couldn't get the passage from YouVersion: {error}"
+    }
   }
 }

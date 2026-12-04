@@ -7,9 +7,14 @@ from datetime import timedelta
 # client of the YouVersion Platform API and should not be named after that
 # company. Renaming this changes the integration's identity in Home
 # Assistant: existing config entries under the old domain will not carry
-# over automatically (see MIGRATION notes in the repo).
+# over automatically (see "Upgrading from an older release" in the README).
 DOMAIN = "verse_of_the_day"
 PLATFORMS = ["sensor"]
+
+# Bundled Lovelace card (custom:verse-of-the-day-card), served by the
+# integration itself so users don't need a separate HACS frontend plugin.
+CARD_URL_BASE = "/verse_of_the_day"
+CARD_FILENAME = "verse-of-the-day-card.js"
 
 # Config-entry data keys
 CONF_APP_KEY = "app_key"
@@ -33,6 +38,8 @@ CONF_VERSION_NAME = "version_name"
 API_BASE_URL = "https://api.youversion.com/v1"
 API_KEY_HEADER = "X-YVP-App-Key"
 API_USER_AGENT = "HomeAssistant-BibleVerseOfTheDay"
+# Where users register an app to get their own App Key.
+DEVELOPER_URL = "https://developers.youversion.com"
 
 # Default Bible version id. 129 = "Nova Versão Internacional – Português".
 # Always overridden by the user's selection in the config flow.

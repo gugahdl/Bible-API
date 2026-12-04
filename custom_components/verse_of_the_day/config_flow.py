@@ -40,6 +40,7 @@ from .const import (
     CONF_VERSIONS,
     DEFAULT_LANGUAGE_RANGE,
     DEFAULT_VERSION_ID,
+    DEVELOPER_URL,
     DOMAIN,
 )
 from .helpers import entry_versions, versions_tracked_elsewhere
@@ -223,7 +224,10 @@ class VerseOfTheDayConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(
-            step_id="user", data_schema=schema, errors=errors
+            step_id="user",
+            data_schema=schema,
+            errors=errors,
+            description_placeholders={"developer_url": DEVELOPER_URL},
         )
 
     async def async_step_select(

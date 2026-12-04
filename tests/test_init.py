@@ -289,3 +289,16 @@ async def test_verse_image(
     # The image language follows the entry language (por -> pt).
     votd_calls = [c for c in aioclient_mock.mock_calls if "verse-of-the-days" in str(c[1])]
     assert "language_ranges" in str(votd_calls[0][1])
+
+
+async def test_card_registered_without_entries(hass: HomeAssistant) -> None:
+    """The card is offered in the picker even before any entry loads."""
+    from unittest.mock import AsyncMock, patch
+
+    from custom_components.verse_of_the_day import async_setup
+
+    with patch(
+        "custom_components.verse_of_the_day._async_register_card", AsyncMock()
+    ) as register:
+        assert await async_setup(hass, {})
+    register.assert_awaited_once_with(hass)

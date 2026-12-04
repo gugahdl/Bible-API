@@ -5,7 +5,10 @@ import re
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 from pytest_homeassistant_custom_component.test_util.aiohttp import (
     AiohttpClientMocker,
 )
@@ -106,3 +109,71 @@ async def test_votd_falls_back_to_legacy_path(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert hass.states.get("sensor.nvi_verse_of_the_day").state == "Salmos 23:1"
+
+
+def _mock_api(aioclient_mock: AiohttpClientMocker, passage: str, reference: str) -> None:
+    aioclient_mock.get(
+        re.compile(rf"{API_BASE_URL}/verse-of-the-days/\d+"),
+        json={"passage_id": passage},
+    )
+    aioclient_mock.get(
+        f"{API_BASE_URL}/bibles/129/passages/{passage}",
+        json={"id": passage, "content": "texto", "reference": reference},
+    )
+    aioclient_mock.get(f"{API_BASE_URL}/bibles/129", json={"copyright": "©"})
+
+
+async def _setup(hass: HomeAssistant) -> MockConfigEntry:
+    entry = _entry(**{CONF_VERSIONS: [129], CONF_VERSION_NAMES: {"129": "NVI"}})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def test_new_verse_at_local_midnight(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, freezer
+) -> None:
+    """The verse changes at midnight in Home Assistant's time zone."""
+    await hass.config.async_set_time_zone("America/Sao_Paulo")
+    # 23:50 in São Paulo on 3 Dec = 02:50 UTC on 4 Dec.
+    freezer.move_to("2026-12-04T02:50:00+00:00")
+    _mock_api(aioclient_mock, "JHN.3.16", "João 3:16")
+    await _setup(hass)
+    state = hass.states.get("sensor.nvi_verse_of_the_day")
+    assert state.attributes["date"] == "2026-12-03"
+
+    aioclient_mock.clear_requests()
+    _mock_api(aioclient_mock, "PSA.23.1", "Salmos 23:1")
+    freezer.move_to("2026-12-04T03:00:15+00:00")  # 00:00:15 local
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+    state = hass.states.get("sensor.nvi_verse_of_the_day")
+    assert state.state == "Salmos 23:1"
+    assert state.attributes["date"] == "2026-12-04"
+
+
+async def test_failure_same_day_keeps_verse_new_day_unavailable(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, freezer
+) -> None:
+    """Same-day failures keep today's verse; a new day never shows yesterday's."""
+    await hass.config.async_set_time_zone("America/Sao_Paulo")
+    freezer.move_to("2026-12-04T13:00:00+00:00")  # 10:00 local
+    _mock_api(aioclient_mock, "JHN.3.16", "João 3:16")
+    await _setup(hass)
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(re.compile(rf"{API_BASE_URL}/.*"), status=500, text="boom")
+
+    # Same day: a refresh doesn't even call the API, verse stays.
+    freezer.move_to("2026-12-04T16:00:00+00:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.nvi_verse_of_the_day").state == "João 3:16"
+
+    # Next day, API down: unavailable rather than yesterday's verse.
+    freezer.move_to("2026-12-05T03:00:15+00:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.nvi_verse_of_the_day").state == "unavailable"

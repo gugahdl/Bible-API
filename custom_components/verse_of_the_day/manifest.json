@@ -1,6 +1,7 @@
 {
   "domain": "verse_of_the_day",
   "name": "Bible Verse of the Day",
+  "categories": ["news_social_media"],
   "codeowners": ["@gugahdl"],
   "config_flow": true,
   "dependencies": [],

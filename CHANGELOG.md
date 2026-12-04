@@ -1,0 +1,69 @@
+# Changelog
+
+🇧🇷 Português abaixo de cada versão. / English first, Portuguese below each version.
+
+## 3.3.0
+
+**English**
+- **Verse image:** new image entity per version with YouVersion's art for the day (when there is one in your language), plus `image_url` / `image_attribution` on the sensor.
+- **New action `verse_of_the_day.get_passage`:** returns any passage ("John 3:16", "Salmos 23", "1 Cor 13:4-7") with text, reference and copyright. Book names in English or Portuguese.
+- **Voice (Assist):** blueprint to ask "what is the verse of the day?" or "read Psalm 23", in English or Portuguese.
+- **Re-authenticate:** if YouVersion stops accepting your App Key, Home Assistant asks for a new one. Versions and entities stay the same.
+- The same App Key can't be added twice (only a hash of the key is stored as the entry id).
+- Clearer errors: "no versions" for a language without Bibles (HTTP 204), plus separate messages for "not permitted" (403) and "too many requests" (429).
+- Changing the language under **Configure** reloads the list of versions for that language.
+- Each version's sensor now has a stable id. Before, removing the first version handed its entity to another version. Existing entity ids are kept.
+- `text`, `html` and `copyright` are no longer written to the history database.
+- New `version` attribute (e.g. `NVI`).
+- **Download diagnostics** with the App Key and verse text hidden.
+- Card name and description in the card picker follow the browser language.
+- README in Portuguese (`README.pt-BR.md`), privacy section, this changelog.
+- Integration icon in `custom_components/verse_of_the_day/brand/` (shown by Home Assistant 2026.3 and later).
+
+**Português**
+- **Imagem do versículo:** nova entidade de imagem por versão com a arte do dia da YouVersion (quando houver no seu idioma), mais `image_url` / `image_attribution` no sensor.
+- **Nova ação `verse_of_the_day.get_passage`:** retorna qualquer passagem ("João 3:16", "Salmos 23", "1 Co 13:4-7") com texto, referência e copyright. Livros em português ou inglês.
+- **Voz (Assist):** blueprint para perguntar "qual é o versículo do dia?" ou "leia Salmos 23", em português ou inglês.
+- **Reautenticar:** se a YouVersion parar de aceitar a sua App Key, o Home Assistant pede uma nova. Versões e entidades continuam iguais.
+- A mesma App Key não pode ser adicionada duas vezes (só um hash da chave é guardado como id da entrada).
+- Erros mais claros: "nenhuma versão" para idioma sem Bíblias (HTTP 204), e mensagens próprias para "sem permissão" (403) e "muitas requisições" (429).
+- Trocar o idioma em **Configurar** recarrega a lista de versões daquele idioma.
+- O sensor de cada versão agora tem um id estável. Antes, remover a primeira versão passava a entidade dela para outra versão. Os ids de entidade atuais são mantidos.
+- `text`, `html` e `copyright` não são mais gravados no banco de histórico.
+- Novo atributo `version` (ex.: `NVI`).
+- **Baixar diagnóstico** com a App Key e o texto do versículo escondidos.
+- Nome e descrição do card na lista de cards seguem o idioma do navegador.
+- README em português (`README.pt-BR.md`), seção de privacidade, este changelog.
+- Ícone da integração em `custom_components/verse_of_the_day/brand/` (aparece no Home Assistant 2026.3 ou mais novo).
+
+## 3.2.0
+
+**English**
+- Built-in Lovelace card `custom:verse-of-the-day-card` with three styles (classic, elegant, compact) and a visual editor. No separate HACS plugin needed.
+
+**Português**
+- Card próprio `custom:verse-of-the-day-card` com três estilos (clássico, elegante, compacto) e editor visual. Não precisa de plugin separado no HACS.
+
+## 3.1.0
+
+**English**
+- Fixed loading: the missing `helpers.py` was added.
+- Uses the documented `/v1/verse-of-the-days/{day}` endpoint (old path kept as fallback).
+- New `copyright` attribute with each version's publisher notice.
+- New verse fetched right after midnight in Home Assistant's time zone; never shows yesterday's verse. New `date` attribute.
+- Minimum Home Assistant 2024.11.0, Brazilian Portuguese UI, automated checks (hassfest, HACS, tests).
+
+**Português**
+- Corrigido o carregamento: o `helpers.py` que faltava foi adicionado.
+- Usa o endereço documentado `/v1/verse-of-the-days/{day}` (o antigo fica como reserva).
+- Novo atributo `copyright` com o aviso da editora de cada versão.
+- Versículo novo buscado logo após a meia-noite no fuso do Home Assistant; nunca mostra o de ontem. Novo atributo `date`.
+- Home Assistant mínimo 2024.11.0, interface em português do Brasil, verificações automáticas (hassfest, HACS, testes).
+
+## 3.0.0
+
+**English**
+- Domain renamed from `youversion` to `verse_of_the_day`. See "Upgrading" in the README.
+
+**Português**
+- Domínio renomeado de `youversion` para `verse_of_the_day`. Veja "Atualizando" no README.

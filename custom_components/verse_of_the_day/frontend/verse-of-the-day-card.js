@@ -172,13 +172,19 @@ class VerseOfTheDayCard extends HTMLElement {
   }
 }
 
+// The card picker is registered before Home Assistant hands us its
+// language, so use the browser's.
+const PICKER_PT = (navigator.language || "").toLowerCase().startsWith("pt");
+
 if (!customElements.get("verse-of-the-day-card")) {
   customElements.define("verse-of-the-day-card", VerseOfTheDayCard);
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: "verse-of-the-day-card",
-    name: "Verse of the Day",
-    description: "Bible verse of the day in three styles: classic, elegant or compact.",
+    name: PICKER_PT ? "Versículo do Dia" : "Verse of the Day",
+    description: PICKER_PT
+      ? "Versículo bíblico do dia em três estilos: clássico, elegante ou compacto."
+      : "Bible verse of the day in three styles: classic, elegant or compact.",
     preview: true,
     documentationURL: "https://github.com/gugahdl/Bible-API",
   });

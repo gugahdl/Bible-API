@@ -210,3 +210,82 @@ async def test_card_skipped_without_frontend(hass: HomeAssistant) -> None:
     hass.http = None
     await _async_register_card(hass)
     assert not hass.data.get(DOMAIN, {}).get("card_registered")
+
+
+async def test_primary_unique_id_migrated(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """The old unsuffixed unique id is renamed in place, keeping the entity id."""
+    from homeassistant.helpers import entity_registry as er
+
+    _mock_api(aioclient_mock, "JHN.3.16", "João 3:16")
+    entry = _entry(**{CONF_VERSIONS: [129], CONF_VERSION_NAMES: {"129": "NVI"}})
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    old = registry.async_get_or_create(
+        "sensor", DOMAIN, f"{entry.entry_id}_votd",
+        config_entry=entry, suggested_object_id="nvi_verse_of_the_day",
+    )
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    migrated = registry.async_get(old.entity_id)
+    assert migrated.unique_id == f"{entry.entry_id}_votd_129"
+    assert hass.states.get(old.entity_id).attributes["version"] == "NVI"
+
+
+async def test_unauthorized_starts_reauth(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """HTTP 401 asks the user for a new App Key."""
+    aioclient_mock.get(re.compile(rf"{API_BASE_URL}/.*"), status=401, text="no")
+    entry = _entry(**{CONF_VERSIONS: [129]})
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_ERROR
+    flows = hass.config_entries.flow.async_progress()
+    assert any(f["context"]["source"] == "reauth" for f in flows)
+
+
+async def test_diagnostics_redacts_key(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Diagnostics never contain the App Key or the verse text."""
+    from custom_components.verse_of_the_day.diagnostics import (
+        async_get_config_entry_diagnostics,
+    )
+
+    _mock_api(aioclient_mock, "JHN.3.16", "João 3:16")
+    entry = await _setup(hass)
+    diag = await async_get_config_entry_diagnostics(hass, entry)
+    assert diag["entry"]["data"]["app_key"] == "**REDACTED**"
+    assert "text" not in diag["versions"]["129"]["data"]
+    assert diag["versions"]["129"]["data"]["reference"] == "João 3:16"
+
+
+async def test_verse_image(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """The day's art becomes an image entity, with its credit line."""
+    aioclient_mock.get(
+        re.compile(rf"{API_BASE_URL}/verse-of-the-days/\d+"),
+        json={"passage_id": "JHN.3.16", "image_id": "abc"},
+    )
+    aioclient_mock.get(
+        f"{API_BASE_URL}/bibles/129/passages/JHN.3.16",
+        json={"id": "JHN.3.16", "content": "texto", "reference": "João 3:16"},
+    )
+    aioclient_mock.get(f"{API_BASE_URL}/bibles/129", json={"copyright": "©"})
+    aioclient_mock.get(
+        f"{API_BASE_URL}/images/abc",
+        json={"image_url": "https://cdn.example/abc/1080x1920.jpg", "attribution": "© YouVersion"},
+    )
+    await _setup(hass)
+    images = hass.states.async_all("image")
+    assert len(images) == 1
+    assert images[0].attributes["attribution"] == "© YouVersion"
+    sensor = hass.states.get("sensor.nvi_verse_of_the_day")
+    assert sensor.attributes["image_url"] == "https://cdn.example/abc/1080x1920.jpg"
+    # The image language follows the entry language (por -> pt).
+    votd_calls = [c for c in aioclient_mock.mock_calls if "verse-of-the-days" in str(c[1])]
+    assert "language_ranges" in str(votd_calls[0][1])

@@ -8,6 +8,8 @@
 [![Validate](https://github.com/gugahdl/Bible-API/actions/workflows/validate.yml/badge.svg)](https://github.com/gugahdl/Bible-API/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+🇧🇷 **[Leia em português](README.pt-BR.md)**
+
 Shows the Bible verse of the day in Home Assistant, in the Bible version(s)
 you choose (NVI, ARC, NIV, …). Put it on a dashboard, read it aloud with
 TTS, or send it to your phone every morning.
@@ -31,11 +33,9 @@ supported by**, the company behind that API.
   YouVersion / Life.Church. There is no partnership, sponsorship, or business
   relationship of any kind.
 - **Does not** redistribute Bible text — it is fetched live with *your own*
-  App Key and shown only in your own Home Assistant instance. Note that Home
-  Assistant's recorder keeps sensor history (including the verse attributes)
-  in your local database for its retention period, like any other sensor;
-  see [Keeping verses out of history](#keeping-verses-out-of-history) if you
-  prefer not to store them.
+  App Key and shown only in your own Home Assistant instance. The verse text,
+  HTML and copyright attributes are **not** written to Home Assistant's
+  history database (see [History](#history)).
 - **Attribution:** *Scripture provided by YouVersion.* Each Bible version's
   own copyright notice is exposed in the sensor's `copyright` attribute —
   show it next to the verse (the examples below do). Use of the API is
@@ -58,7 +58,8 @@ an official release, that's a mistake — please open an issue.
    YouVersion account.
 2. Register an application — any name works, it's just a label in your own
    developer dashboard.
-3. Copy the **App Key** shown for that application.
+3. Accept the licenses for the Bible versions you want to use.
+4. Copy the **App Key** shown for that application.
 
 > This is unrelated to the old "Developer Token" from YouVersion's previous,
 > now-retired API platform. Only an App Key from the current platform works
@@ -110,6 +111,9 @@ One sensor is created per tracked version, named e.g.
 | `day` | `240` | day of the year (1–366) the verse belongs to |
 | `date` | `2026-08-28` | local date (Home Assistant time zone) of the verse |
 | `version_id` | `129` | id of that device's Bible version |
+| `version` | `NVI` | short name of that version |
+| `image_url` | `https://…/1080x1920.jpg` | the day's verse art, when there is one |
+| `image_attribution` | `© YouVersion` | credit line for the art — show it with the picture |
 | `copyright` | `Copyright © …` | the publisher's copyright notice for that version — **display it with the verse** |
 | `url` | `https://www.bible.com/bible/129/JHN.3.16` | opens the verse on bible.com |
 
@@ -212,6 +216,65 @@ Use your own TTS entity (e.g. `tts.google_translate_pt_br`) and speaker.
 
 ---
 
+## Verse image
+
+When YouVersion has art for the day's verse in your language, each version
+gets an **image** entity (e.g. `image.nvi_verse_image`) with that picture.
+Some days or languages have no art; then the entity is unavailable. The
+`attribution` attribute holds the credit line (e.g. `© YouVersion`): show it
+with the picture. The sensor also exposes `image_url`.
+
+```yaml
+type: picture-entity
+entity: image.nvi_verse_image
+show_state: false
+```
+
+---
+
+## Action: get any passage
+
+`verse_of_the_day.get_passage` returns any passage in a version you track.
+Book names work in English or Portuguese, full or short: `John 3:16`,
+`Salmos 23`, `1 Cor 13:4-7`, `Sl 23:1-6`, or a USFM id like `JHN.3.16`.
+Verse ranges must stay inside one chapter.
+
+```yaml
+script:
+  psalm_23:
+    sequence:
+      - action: verse_of_the_day.get_passage
+        data:
+          passage: "Psalm 23"
+          version: NVI      # optional: short name or id of a tracked version
+        response_variable: passage
+      - action: notify.mobile_app_my_phone
+        data:
+          title: "{{ passage.reference }}"
+          message: "{{ passage.text }} {{ passage.copyright }}"
+```
+
+Response fields: `reference`, `text`, `passage_id`, `version`, `version_id`,
+`copyright`, `url`. Try it under **Developer tools → Actions**.
+
+---
+
+## Voice (Assist)
+
+Import the blueprint, pick your verse sensor, and save:
+
+[![Import the blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fgugahdl%2FBible-API%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fverse_of_the_day%2Fassist.yaml)
+
+Then ask Assist, in English or Portuguese:
+
+- "What is the verse of the day?" / "Qual é o versículo do dia?"
+- "Read Psalm 23" / "Leia Salmos 23"
+
+The answer ends with the version's copyright (you can turn that off in the
+blueprint, but please keep it on if others can hear it).
+
+---
+
 ## How it works
 
 - **New verse at your midnight.** About 10 seconds after midnight, in the
@@ -248,11 +311,13 @@ domain; for those the `copyright` attribute says so.
 
 ---
 
-## Keeping verses out of history
+## History
 
-By default Home Assistant records every sensor's state and attributes in its
-local database. To keep the verse sensors out of it, add to
-`configuration.yaml`:
+The `text`, `html` and `copyright` attributes are never written to Home
+Assistant's history database; only the reference (the state) and the small
+attributes are. Your dashboards still show everything.
+
+To leave the sensors out of history entirely, add to `configuration.yaml`:
 
 ```yaml
 recorder:
@@ -263,6 +328,21 @@ recorder:
 
 ---
 
+## Privacy and your App Key
+
+- Your App Key is stored only in your Home Assistant, like any other
+  integration's credentials. It's sent only to `api.youversion.com`.
+- **Download diagnostics** (on the integration's page) hides the App Key and
+  the verse text, so the file is safe to attach to an issue.
+- If the key stops working (HTTP 401), Home Assistant shows a
+  **Re-authenticate** prompt: paste a new key there and your versions and
+  entities stay the same.
+- Think twice before exposing these sensors to an AI conversation agent
+  (Assist with an LLM): the agent would send the licensed text to that
+  provider.
+
+---
+
 ## Troubleshooting
 
 | Symptom | Cause / fix |
@@ -270,6 +350,9 @@ recorder:
 | **Could not connect to the YouVersion API** | Make sure the integration is on **v2.0.0 or newer** — an earlier, unrelated API host this project used to call no longer exists. Update via HACS and restart. |
 | **Configure button shows an error / blank form** | Home Assistant is older than **2024.11.0**. Update Home Assistant. |
 | **`copyright` attribute is empty** | The copyright lookup failed temporarily; it is retried on the next hourly update. |
+| **"Re-authenticate" prompt in Settings** | YouVersion stopped accepting your App Key. Click it and paste a new key. |
+| **The App Key works, but isn't allowed to list Bibles** | Your app on the developer portal hasn't accepted any Bible license yet. Accept the licenses for the versions you want. |
+| **This App Key is already set up** | Each App Key can be added once. Add more versions from that entry's **Configure** button. |
 | **Invalid YouVersion App Key** | Wrong key, or an old "Developer Token" from the retired API. Get an App Key at <https://developers.youversion.com>. |
 | **No Bible versions were returned** | The language code returned nothing for your App Key. Try the 2‑letter form (`en`, `pt`, `es`) in the language field, or enable more Bibles for your app on the developer portal. |
 | **This Bible version is already tracked...** | You picked a version another entry already tracks. Pick a different one, or edit that other entry instead. |

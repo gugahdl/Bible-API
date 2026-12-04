@@ -1,0 +1,80 @@
+blueprint:
+  name: Verse of the Day – voice (Assist) / Versículo do Dia – voz (Assist)
+  description: >
+    EN: Ask Assist for today's verse ("what is the verse of the day?") or any
+    passage ("read Psalm 23"). The answer includes the version's copyright.
+
+    PT: Peça ao Assist o versículo de hoje ("qual o versículo do dia?") ou
+    qualquer passagem ("leia Salmos 23"). A resposta inclui o copyright da
+    versão.
+  domain: automation
+  source_url: https://github.com/gugahdl/Bible-API/blob/main/blueprints/automation/verse_of_the_day/assist.yaml
+  input:
+    verse_sensor:
+      name: Verse sensor / Sensor do versículo
+      selector:
+        entity:
+          filter:
+            - integration: verse_of_the_day
+              domain: sensor
+    read_copyright:
+      name: Say the copyright / Falar o copyright
+      description: >
+        EN: Read the version's copyright after the verse (recommended).
+        PT: Ler o copyright da versão depois do versículo (recomendado).
+      default: true
+      selector:
+        boolean:
+
+mode: queued
+
+variables:
+  sensor: !input verse_sensor
+  read_copyright: !input read_copyright
+
+triggers:
+  - trigger: conversation
+    id: today
+    command:
+      - "what is [the] verse of the day"
+      - "what's [the] verse of the day"
+      - "[read] [me] [the] verse of the day"
+      - "[read] [me] today's verse"
+      - "qual [é] o versículo do dia"
+      - "qual [é] o versiculo do dia"
+      - "[leia] [o] versículo do dia"
+      - "[leia] [o] versiculo do dia"
+      - "versículo de hoje"
+  - trigger: conversation
+    id: passage
+    command:
+      - "read {passage}"
+      - "read me {passage}"
+      - "leia {passage}"
+      - "ler {passage}"
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: today
+        sequence:
+          - set_conversation_response: >
+              {% set text = state_attr(sensor, 'text') %}
+              {% if text %}{{ states(sensor) }}. {{ text }}
+              {%- if read_copyright and state_attr(sensor, 'copyright') %} {{ state_attr(sensor, 'copyright') }}{% endif %}
+              {% else %}Verse unavailable / Versículo indisponível.{% endif %}
+      - conditions:
+          - condition: trigger
+            id: passage
+        sequence:
+          - action: verse_of_the_day.get_passage
+            continue_on_error: true
+            data:
+              passage: "{{ trigger.slots.passage }}"
+              version: "{{ state_attr(sensor, 'version') or '' }}"
+            response_variable: result
+          - set_conversation_response: >
+              {% if result is defined and result.text %}{{ result.reference }}. {{ result.text }}
+              {%- if read_copyright and result.copyright %} {{ result.copyright }}{% endif %}
+              {% else %}Passage not found / Passagem não encontrada: {{ trigger.slots.passage }}{% endif %}

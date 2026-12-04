@@ -9,7 +9,7 @@ from datetime import timedelta
 # Assistant: existing config entries under the old domain will not carry
 # over automatically (see "Upgrading from an older release" in the README).
 DOMAIN = "verse_of_the_day"
-PLATFORMS = ["sensor"]
+PLATFORMS = ["image", "sensor"]
 
 # Bundled Lovelace card (custom:verse-of-the-day-card), served by the
 # integration itself so users don't need a separate HACS frontend plugin.

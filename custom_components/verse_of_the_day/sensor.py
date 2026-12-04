@@ -19,12 +19,13 @@ from aiohttp import ClientError
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import aiohttp_client
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
     DataUpdateCoordinator,
@@ -52,6 +53,9 @@ _REQUEST_TIMEOUT = 15
 # would otherwise leave the sensor "unavailable" until the next poll).
 _RETRY_ATTEMPTS = 3
 _RETRY_DELAY = 5  # seconds between attempts
+
+# Seconds after local midnight to fetch the new day's verse.
+_MIDNIGHT_DELAY = 10
 
 # Documented path of the verse-of-the-day endpoint
 # (https://developers.youversion.com/api/verse-of-the-days). Older releases of
@@ -110,6 +114,23 @@ async def async_setup_entry(
         keep_unique_ids.add(unique_id)
 
     async_add_entities(entities)
+
+    # Fetch the new verse right after midnight. async_track_time_change uses
+    # the time zone configured in Home Assistant (Settings > System >
+    # General), so the day flips at the user's local midnight. The hourly
+    # poll stays as a retry if this fetch fails.
+    coordinators = [entity.coordinator for entity in entities]
+
+    @callback
+    def _midnight_refresh(_now: Any) -> None:
+        for coordinator in coordinators:
+            hass.async_create_task(coordinator.async_request_refresh())
+
+    entry.async_on_unload(
+        async_track_time_change(
+            hass, _midnight_refresh, hour=0, minute=0, second=_MIDNIGHT_DELAY
+        )
+    )
     _cleanup_removed_versions(hass, entry, keep_unique_ids)
 
 
@@ -246,7 +267,31 @@ class VerseOfTheDayCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Fetch today's verse: reference -> passage text (+ html)."""
-        day = dt_util.now().timetuple().tm_yday
+        today = dt_util.now()  # in Home Assistant's configured time zone
+        date = today.date().isoformat()
+        day = today.timetuple().tm_yday
+
+        # Already have today's verse: nothing to do. The hourly poll only
+        # matters when a fetch failed or the day changed.
+        if self.data and self.data.get("date") == date:
+            if not self._copyright_fetched:
+                await self._fetch_copyright()
+                return {**self.data, "copyright": self._copyright}
+            return self.data
+
+        try:
+            return await self._fetch_verse(date, day)
+        except UpdateFailed:
+            # A failed refresh during the same day keeps today's verse on
+            # screen. On a new day it fails, so the sensor shows
+            # "unavailable" instead of yesterday's verse.
+            if self.data and self.data.get("date") == date:
+                _LOGGER.debug("Refresh failed; keeping today's verse")
+                return self.data
+            raise
+
+    async def _fetch_verse(self, date: str, day: int) -> dict[str, Any]:
+        """Fetch the verse for ``day`` (day of the year)."""
 
         # 1) Which passage is the verse of the day for this day-of-year.
         votd = await self._get_votd(day)
@@ -282,6 +327,7 @@ class VerseOfTheDayCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             await self._fetch_copyright()
 
         return {
+            "date": date,
             "day": day,
             "passage_id": passage_id,
             "reference": text_resp.get("reference"),
@@ -381,6 +427,7 @@ class VerseOfTheDaySensor(
             "reference": data.get("reference"),
             "passage_id": passage_id,
             "day": data.get("day"),
+            "date": data.get("date"),
             "version_id": self._version_id,
             "copyright": data.get("copyright"),
             "url": (

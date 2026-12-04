@@ -73,6 +73,11 @@ def entry_version_names(entry: ConfigEntry) -> dict[int, str]:
     return names
 
 
+def sensor_unique_id(entry_id: str, version_id: int) -> str:
+    """Return the unique id of the sensor for one tracked version."""
+    return f"{entry_id}_votd_{version_id}"
+
+
 def versions_tracked_elsewhere(
     hass: HomeAssistant, exclude_entry_id: str | None = None
 ) -> set[int]:

@@ -15,6 +15,13 @@
         "data": {
           "version": "Versão(ões) da Bíblia"
         }
+      },
+      "reauth_confirm": {
+        "title": "Nova App Key",
+        "description": "A YouVersion não aceita mais a App Key salva. Cole uma nova, obtida em {developer_url}. Suas versões da Bíblia continuam as mesmas.",
+        "data": {
+          "app_key": "App Key"
+        }
       }
     },
     "error": {
@@ -23,7 +30,13 @@
       "cannot_connect": "Não foi possível conectar à API da YouVersion.",
       "no_versions": "Nenhuma versão da Bíblia foi retornada para esta App Key e idioma. Tente outro código de idioma.",
       "no_selection": "Escolha pelo menos uma versão da Bíblia.",
-      "version_in_use": "Uma das versões selecionadas já está sendo acompanhada por outra entrada. Remova-a de lá primeiro, ou escolha outra versão aqui."
+      "version_in_use": "Uma das versões selecionadas já está sendo acompanhada por outra entrada. Remova-a de lá primeiro, ou escolha outra versão aqui.",
+      "forbidden": "A App Key funciona, mas não tem permissão para listar Bíblias. Confira as licenças do seu app no portal de desenvolvedores.",
+      "rate_limited": "Muitas requisições à API da YouVersion. Espere alguns minutos e tente de novo."
+    },
+    "abort": {
+      "already_configured": "Esta App Key já está configurada. Adicione mais versões pelo botão Configurar daquela entrada.",
+      "reauth_successful": "App Key atualizada."
     }
   },
   "options": {
@@ -42,7 +55,10 @@
       "invalid_version": "A versão da Bíblia selecionada não é válida.",
       "cannot_connect": "Não foi possível conectar à API da YouVersion.",
       "no_selection": "Escolha pelo menos uma versão da Bíblia.",
-      "version_in_use": "Uma das versões selecionadas já está sendo acompanhada por outra entrada. Remova-a de lá primeiro, ou escolha outra versão aqui."
+      "version_in_use": "Uma das versões selecionadas já está sendo acompanhada por outra entrada. Remova-a de lá primeiro, ou escolha outra versão aqui.",
+      "forbidden": "A App Key funciona, mas não tem permissão para listar Bíblias. Confira as licenças do seu app no portal de desenvolvedores.",
+      "rate_limited": "Muitas requisições à API da YouVersion. Espere alguns minutos e tente de novo.",
+      "language_changed": "Idioma alterado: a lista agora mostra as versões do novo idioma. Escolha as versões e envie de novo."
     }
   }
 }

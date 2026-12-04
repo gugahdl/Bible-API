@@ -19,6 +19,7 @@ from aiohttp import ClientError
 
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import aiohttp_client
 from homeassistant.helpers import device_registry as dr
@@ -41,7 +42,7 @@ from .const import (
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
 )
-from .helpers import entry_version_names, entry_versions
+from .helpers import entry_version_names, entry_versions, sensor_unique_id
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -75,17 +76,25 @@ def _strip_html(raw_html: str | None) -> str:
     return html_lib.unescape(_TAG_RE.sub("", raw_html)).strip()
 
 
-def _unique_id_for(entry_id: str, version_id: int, *, is_primary: bool) -> str:
-    """Return the sensor's unique id.
+async def async_create_coordinators(
+    hass: HomeAssistant, entry: ConfigEntry
+) -> dict[int, VerseOfTheDayCoordinator]:
+    """Create and first-refresh one coordinator per tracked version.
 
-    The first/primary version of an entry keeps the pre-2.2.0 unique id
-    (``{entry_id}_votd``, no version suffix) so upgrading an existing
-    single-version install doesn't change its entity id. Any additional
-    version tracked by the same entry gets its own suffixed id.
+    Called from ``__init__.async_setup_entry`` before the sensor platform is
+    set up, so a rejected App Key (HTTP 401) can start Home Assistant's
+    re-authentication flow.
     """
-    if is_primary:
-        return f"{entry_id}_votd"
-    return f"{entry_id}_votd_{version_id}"
+    app_key = entry.data[CONF_APP_KEY]
+    version_names = entry_version_names(entry)
+    coordinators: dict[int, VerseOfTheDayCoordinator] = {}
+    for version_id in entry_versions(entry):
+        coordinator = VerseOfTheDayCoordinator(
+            hass, app_key, version_id, version_names.get(version_id, str(version_id))
+        )
+        await coordinator.async_config_entry_first_refresh()
+        coordinators[version_id] = coordinator
+    return coordinators
 
 
 async def async_setup_entry(
@@ -94,20 +103,17 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up one sensor per Bible version tracked by this entry."""
-    hass.data.setdefault(DOMAIN, {})
-
-    app_key = entry.data[CONF_APP_KEY]
-    versions = entry_versions(entry)
+    coordinators: dict[int, VerseOfTheDayCoordinator] = hass.data[DOMAIN][
+        entry.entry_id
+    ]
     version_names = entry_version_names(entry)
 
     entities: list[VerseOfTheDaySensor] = []
     keep_unique_ids: set[str] = set()
 
-    for index, version_id in enumerate(versions):
+    for version_id, coordinator in coordinators.items():
         version_name = version_names.get(version_id, str(version_id))
-        unique_id = _unique_id_for(entry.entry_id, version_id, is_primary=index == 0)
-        coordinator = VerseOfTheDayCoordinator(hass, app_key, version_id, version_name)
-        await coordinator.async_config_entry_first_refresh()
+        unique_id = sensor_unique_id(entry.entry_id, version_id)
         entities.append(
             VerseOfTheDaySensor(coordinator, entry, version_id, version_name, unique_id)
         )
@@ -235,9 +241,15 @@ class VerseOfTheDayCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 f"Error communicating with YouVersion: {last_network_err}"
             ) from last_network_err
 
-        if status in (401, 403):
+        if status == 401:
+            # Starts Home Assistant's "re-authenticate" flow for a new key.
+            raise ConfigEntryAuthFailed(
+                "YouVersion no longer recognizes the App Key (HTTP 401)"
+            )
+        if status == 403:
             raise UpdateFailed(
-                f"YouVersion rejected the app key (HTTP {status}). "
+                f"YouVersion refused this request (HTTP {status}): the Bible "
+                "version may not be licensed for your App Key. "
                 "Check the App Key in the integration options."
             )
         if status == 404:
@@ -376,6 +388,9 @@ class VerseOfTheDaySensor(
 
     _attr_has_entity_name = True
     _attr_icon = "mdi:book-open-variant"
+    # Long, unchanging-within-a-day text: keep it out of the recorder
+    # database. The dashboard still sees it; only history skips it.
+    _unrecorded_attributes = frozenset({"text", "html", "copyright"})
 
     def __init__(
         self,
@@ -389,6 +404,7 @@ class VerseOfTheDaySensor(
         super().__init__(coordinator)
         self._entry = entry
         self._version_id = version_id
+        self._version_name = version_name
         self._attr_name = "Verse of the Day"
         self._attr_unique_id = unique_id
         # A device per tracked version, so e.g. NVI and ARC show up as
@@ -429,6 +445,7 @@ class VerseOfTheDaySensor(
             "day": data.get("day"),
             "date": data.get("date"),
             "version_id": self._version_id,
+            "version": self._version_name,
             "copyright": data.get("copyright"),
             "url": (
                 f"https://www.bible.com/bible/{self._version_id}/{passage_id}"

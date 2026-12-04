@@ -15,6 +15,13 @@
         "data": {
           "version": "Bible version(s)"
         }
+      },
+      "reauth_confirm": {
+        "title": "New App Key",
+        "description": "YouVersion no longer accepts the stored App Key. Paste a new one from {developer_url}. Your Bible versions stay the same.",
+        "data": {
+          "app_key": "App Key"
+        }
       }
     },
     "error": {
@@ -23,7 +30,13 @@
       "cannot_connect": "Could not connect to the YouVersion API.",
       "no_versions": "No Bible versions were returned for this App Key and language. Try a different language code.",
       "no_selection": "Pick at least one Bible version.",
-      "version_in_use": "One of the selected versions is already tracked by another entry. Remove it there first, or pick a different version here."
+      "version_in_use": "One of the selected versions is already tracked by another entry. Remove it there first, or pick a different version here.",
+      "forbidden": "The App Key works, but it isn't allowed to list Bibles. Check your app's licenses on the developer portal.",
+      "rate_limited": "Too many requests to the YouVersion API. Wait a few minutes and try again."
+    },
+    "abort": {
+      "already_configured": "This App Key is already set up. Add more versions from that entry's Configure button.",
+      "reauth_successful": "App Key updated."
     }
   },
   "options": {
@@ -42,7 +55,10 @@
       "invalid_version": "The selected Bible version is not valid.",
       "cannot_connect": "Could not connect to the YouVersion API.",
       "no_selection": "Pick at least one Bible version.",
-      "version_in_use": "One of the selected versions is already tracked by another entry. Remove it there first, or pick a different version here."
+      "version_in_use": "One of the selected versions is already tracked by another entry. Remove it there first, or pick a different version here.",
+      "forbidden": "The App Key works, but it isn't allowed to list Bibles. Check your app's licenses on the developer portal.",
+      "rate_limited": "Too many requests to the YouVersion API. Wait a few minutes and try again.",
+      "language_changed": "Language changed: the list now shows the versions for the new language. Pick the versions and submit again."
     }
   }
 }

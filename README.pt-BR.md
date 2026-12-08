@@ -351,7 +351,6 @@ recorder:
 
 | Sintoma | Causa / solução |
 |---|---|
-| **Não foi possível conectar à API da YouVersion** | Confira se a integração está na **v2.0.0 ou mais nova**: um endereço antigo, que este projeto usava, não existe mais. Atualize pelo HACS e reinicie. |
 | **Aviso "Reautenticar" nas Configurações** | A YouVersion não aceita mais a sua App Key. Clique no aviso e cole uma chave nova. |
 | **A App Key funciona, mas não tem permissão para listar Bíblias** | O seu app no portal de desenvolvedores ainda não aceitou nenhuma licença de Bíblia. Aceite as licenças das versões que quer usar. |
 | **Esta App Key já está configurada** | Cada App Key pode ser adicionada uma vez. Adicione mais versões pelo botão **Configurar** daquela entrada. |
@@ -367,7 +366,7 @@ recorder:
 
 ## Atualizando de uma versão antiga deste projeto
 
-Versões anteriores à **3.0.0** usavam a pasta/domínio `youversion` (o nome da
+Versões anteriores à **1.0.0** usavam a pasta/domínio `youversion` (o nome da
 API usada, não um nome de produto nosso). Ele foi trocado para
 `verse_of_the_day` para o projeto não ser identificado pelo nome daquela
 empresa. O Home Assistant trata isso como outra integração, então:

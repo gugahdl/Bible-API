@@ -7,16 +7,17 @@
  *   style: elegant        # classic | elegant | compact
  *   show_link: true
  *   show_copyright: true
+ *   show_image: false    # the day's verse art, when YouVersion has one
  */
 const STYLES = ["classic", "elegant", "compact"];
 
 const LABELS = {
   en: { title: "Verse of the day", picker: "Bible - Verse of the Day", open: "open in the Bible", unavailable: "Verse unavailable",
         entity: "Verse sensor", style: "Style", classic: "Classic", elegant: "Elegant",
-        compact: "Compact", show_link: "Show Bible link", show_copyright: "Show copyright" },
+        compact: "Compact", show_link: "Show Bible link", show_copyright: "Show copyright", show_image: "Show verse image" },
   pt: { picker: "Bíblia - Versículo do Dia", title: "Versículo do dia", open: "abrir na Bíblia", unavailable: "Versículo indisponível",
         entity: "Sensor do versículo", style: "Estilo", classic: "Clássico", elegant: "Elegante",
-        compact: "Compacto", show_link: "Mostrar link da Bíblia", show_copyright: "Mostrar copyright" },
+        compact: "Compacto", show_link: "Mostrar link da Bíblia", show_copyright: "Mostrar copyright", show_image: "Mostrar imagem do versículo" },
 };
 
 function labels(hass) {
@@ -46,6 +47,10 @@ const CSS = `
   .empty { padding: 16px; color: var(--secondary-text-color); }
   a { color: var(--primary-color); text-decoration: none; }
   .copy { display: block; opacity: .6; font-size: .72em; margin-top: 12px; }
+  img.art { display: block; width: 100%; height: auto; }
+  .classic img.art { width: calc(100% + 36px); margin: -16px -18px 12px; }
+  .elegant img.art { width: calc(100% + 44px); margin: -22px -22px 14px; }
+  .compact img.thumb { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 10px; object-fit: cover; }
 
   /* classic */
   .classic { padding: 16px 18px; }
@@ -107,6 +112,7 @@ class VerseOfTheDayCard extends HTMLElement {
         { name: "style", selector: { select: { mode: "dropdown", options: STYLES } } },
         { name: "show_link", selector: { boolean: {} } },
         { name: "show_copyright", selector: { boolean: {} } },
+        { name: "show_image", selector: { boolean: {} } },
       ],
       computeLabel: (schema, hass) => labels(hass)[schema.name] || schema.name,
     };
@@ -117,6 +123,19 @@ class VerseOfTheDayCard extends HTMLElement {
       (id) => id.startsWith("sensor.") && id.endsWith("verse_of_the_day")
     ) || "";
     return { entity, style: "elegant" };
+  }
+
+  // Prefer the image entity of the same device: Home Assistant proxies it,
+  // so it loads even when the browser can't reach YouVersion directly.
+  _imageSrc(stateObj) {
+    const h = this._hass;
+    const reg = h.entities || {};
+    const dev = reg[this._config.entity] && reg[this._config.entity].device_id;
+    const imgId = dev && Object.keys(reg).find((id) => id.startsWith("image.")
+      && reg[id].platform === "verse_of_the_day" && reg[id].device_id === dev);
+    const pic = imgId && h.states[imgId] && h.states[imgId].attributes.entity_picture;
+    if (pic && h.states[imgId].state !== "unavailable") return pic;
+    return safeUrl(stateObj.attributes.image_url);
   }
 
   _render() {
@@ -139,23 +158,28 @@ class VerseOfTheDayCard extends HTMLElement {
     const text = esc(plainText(a.text) || stateObj.state);
     const ref = esc(a.reference || stateObj.state);
     const url = c.show_link ? safeUrl(a.url) : null;
-    const copy = c.show_copyright ? esc(plainText(a.copyright)) : "";
+    const img = c.show_image ? this._imageSrc(stateObj) : null;
+    const credit = img && a.image_attribution ? plainText(a.image_attribution) : "";
+    const copy = c.show_copyright
+      ? esc([plainText(a.copyright), credit].filter(Boolean).join(" · ")) : "";
+    const art = img ? `<img class="art" src="${esc(img)}" alt="">` : "";
     const link = url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(t.open)}</a>` : "";
     const copyHtml = copy ? `<span class="copy">${copy}</span>` : "";
 
     let body;
     if (c.style === "classic") {
-      body = `<ha-card class="classic">
+      body = `<ha-card class="classic">${art}
         <div class="hd"><ha-icon icon="mdi:book-open-variant"></ha-icon>${esc(t.title)}</div>
         <div class="v">“${text}”</div>
         <div><span class="r">— ${ref}</span>${link ? " · " + link : ""}</div>${copyHtml}</ha-card>`;
     } else if (c.style === "compact") {
       body = `<ha-card class="compact">
-        <div class="ic"><ha-icon icon="mdi:book-open-variant"></ha-icon></div>
+        ${img ? `<img class="thumb" src="${esc(img)}" alt="">`
+              : `<div class="ic"><ha-icon icon="mdi:book-open-variant"></ha-icon></div>`}
         <div><div class="r">${ref}</div><div class="v">${text}</div></div></ha-card>`;
     } else {
       body = `<ha-card class="elegant">
-        <ha-icon icon="mdi:book-cross"></ha-icon>
+        ${art || '<ha-icon icon="mdi:book-cross"></ha-icon>'}
         <div class="v">“${text}”</div>
         <div class="r">${ref}</div>
         ${link ? `<div style="margin-top:6px">${link}</div>` : ""}${copyHtml}</ha-card>`;

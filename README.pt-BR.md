@@ -138,6 +138,7 @@ entity: sensor.nvi_verse_of_the_day
 style: elegant        # classic | elegant | compact
 show_link: true       # link "abrir na Bíblia"
 show_copyright: true  # linha de copyright da versão
+show_image: false     # imagem do versículo do dia (quando o YouVersion tem)
 ```
 
 | Estilo | Aparência |

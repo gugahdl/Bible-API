@@ -2,6 +2,14 @@
 
 🇧🇷 Português abaixo de cada versão. / English first, Portuguese below each version.
 
+## 3.5.0
+
+**English**
+- New card option **Show verse image**: shows the day's verse art at the top of the card (a thumbnail in the compact style). Off by default.
+
+**Português**
+- Nova opção no card, **Mostrar imagem do versículo**: mostra a imagem do versículo do dia no topo do card (miniatura no estilo compacto). Vem desligada.
+
 ## 3.4.0
 
 **English**

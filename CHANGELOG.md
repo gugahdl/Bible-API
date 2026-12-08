@@ -2,6 +2,18 @@
 
 🇧🇷 Português abaixo de cada versão. / English first, Portuguese below each version.
 
+## 3.3.2
+
+**English**
+- Card picker, "By entity" tab: pick the verse sensor or the verse image and the card is suggested under Community, in all three styles.
+- The card's starting example uses this integration's sensor, not an old one with a similar name.
+- The integration is listed as a service, so the button says "Add service" instead of "Add hub".
+
+**Português**
+- Seletor de cards, aba "Por entidade": escolha o sensor do versículo ou a imagem do versículo e o card aparece em Comunidade, nos três estilos.
+- O exemplo inicial do card usa o sensor desta integração, e não um antigo com nome parecido.
+- A integração aparece como serviço, então o botão diz "Adicionar serviço" em vez de "Adicionar hub".
+
 ## 3.3.1
 
 **English**

@@ -113,7 +113,7 @@ class VerseOfTheDayCard extends HTMLElement {
   }
 
   static getStubConfig(hass) {
-    const entity = Object.keys(hass.states).find(
+    const entity = ourSensors(hass)[0] || Object.keys(hass.states).find(
       (id) => id.startsWith("sensor.") && id.endsWith("verse_of_the_day")
     ) || "";
     return { entity, style: "elegant" };
@@ -172,6 +172,33 @@ class VerseOfTheDayCard extends HTMLElement {
   }
 }
 
+// Sensors created by this integration, from the entity registry.
+function ourSensors(hass) {
+  return Object.values((hass && hass.entities) || {})
+    .filter((e) => e.platform === "verse_of_the_day" && e.entity_id.startsWith("sensor."))
+    .map((e) => e.entity_id)
+    .filter((id) => hass.states[id]);
+}
+
+// "By entity" tab of the card picker: when the user picks one of our
+// entities (the sensor or the verse image), offer the card in each style.
+function getEntitySuggestion(hass, entityId) {
+  const ent = hass.entities && hass.entities[entityId];
+  if (!ent || ent.platform !== "verse_of_the_day") return null;
+  let sensor = entityId.startsWith("sensor.") ? entityId : null;
+  if (!sensor) {
+    const sensors = ourSensors(hass);
+    sensor = sensors.find((id) => ent.device_id && hass.entities[id].device_id === ent.device_id)
+      || sensors[0];
+  }
+  if (!sensor) return null;
+  const t = labels(hass);
+  return ["elegant", "classic", "compact"].map((style) => ({
+    label: `${t.title} (${t[style] || style})`,
+    config: { type: "custom:verse-of-the-day-card", entity: sensor, style },
+  }));
+}
+
 // The card picker is registered before Home Assistant hands us its
 // language, so use the browser's.
 const PICKER_PT = (navigator.language || "").toLowerCase().startsWith("pt");
@@ -186,6 +213,7 @@ if (!customElements.get("verse-of-the-day-card")) {
       ? "Versículo bíblico do dia em três estilos: clássico, elegante ou compacto."
       : "Bible verse of the day in three styles: classic, elegant or compact.",
     preview: true,
+    getEntitySuggestion,
     documentationURL: "https://github.com/gugahdl/Bible-API",
   });
 }

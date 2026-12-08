@@ -2,6 +2,14 @@
 
 🇧🇷 Português abaixo de cada versão. / English first, Portuguese below each version.
 
+## 3.3.3
+
+**English**
+- The card is named "Bible - Verse of the Day" in the card picker.
+
+**Português**
+- O card se chama "Bíblia - Versículo do Dia" no seletor de cards.
+
 ## 3.3.2
 
 **English**

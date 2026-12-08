@@ -11,10 +11,10 @@
 const STYLES = ["classic", "elegant", "compact"];
 
 const LABELS = {
-  en: { title: "Verse of the day", open: "open in the Bible", unavailable: "Verse unavailable",
+  en: { title: "Verse of the day", picker: "Bible - Verse of the Day", open: "open in the Bible", unavailable: "Verse unavailable",
         entity: "Verse sensor", style: "Style", classic: "Classic", elegant: "Elegant",
         compact: "Compact", show_link: "Show Bible link", show_copyright: "Show copyright" },
-  pt: { title: "Versículo do dia", open: "abrir na Bíblia", unavailable: "Versículo indisponível",
+  pt: { picker: "Bíblia - Versículo do Dia", title: "Versículo do dia", open: "abrir na Bíblia", unavailable: "Versículo indisponível",
         entity: "Sensor do versículo", style: "Estilo", classic: "Clássico", elegant: "Elegante",
         compact: "Compacto", show_link: "Mostrar link da Bíblia", show_copyright: "Mostrar copyright" },
 };
@@ -194,7 +194,7 @@ function getEntitySuggestion(hass, entityId) {
   if (!sensor) return null;
   const t = labels(hass);
   return ["elegant", "classic", "compact"].map((style) => ({
-    label: `${t.title} (${t[style] || style})`,
+    label: `${t.picker} (${t[style] || style})`,
     config: { type: "custom:verse-of-the-day-card", entity: sensor, style },
   }));
 }
@@ -208,7 +208,7 @@ if (!customElements.get("verse-of-the-day-card")) {
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: "verse-of-the-day-card",
-    name: PICKER_PT ? "Versículo do Dia" : "Verse of the Day",
+    name: PICKER_PT ? "Bíblia - Versículo do Dia" : "Bible - Verse of the Day",
     description: PICKER_PT
       ? "Versículo bíblico do dia em três estilos: clássico, elegante ou compacto."
       : "Bible verse of the day in three styles: classic, elegant or compact.",

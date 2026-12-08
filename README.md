@@ -348,7 +348,6 @@ recorder:
 
 | Symptom | Cause / fix |
 |---|---|
-| **Could not connect to the YouVersion API** | Make sure the integration is on **v2.0.0 or newer** — an earlier, unrelated API host this project used to call no longer exists. Update via HACS and restart. |
 | **Configure button shows an error / blank form** | Home Assistant is older than **2024.11.0**. Update Home Assistant. |
 | **`copyright` attribute is empty** | The copyright lookup failed temporarily; it is retried on the next hourly update. |
 | **"Re-authenticate" prompt in Settings** | YouVersion stopped accepting your App Key. Click it and paste a new key. |
@@ -364,7 +363,7 @@ recorder:
 
 ## Upgrading from an older release of this project
 
-Versions before **3.0.0** used the folder/domain name `youversion` (matching
+Releases before **1.0.0** used the folder/domain name `youversion` (matching
 the API this project talks to, not any product name of ours). That has been
 renamed to `verse_of_the_day` so the project isn't identified by that
 company's name. Home Assistant treats this as a different integration, so:

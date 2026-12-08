@@ -6,10 +6,10 @@
   "codeowners": ["@gugahdl"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/gugahdl/Bible-API",
+  "documentation": "https://github.com/gugahdl/Bible-Home-Assistant",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/gugahdl/Bible-API/issues",
+  "issue_tracker": "https://github.com/gugahdl/Bible-Home-Assistant/issues",
   "requirements": [],
   "version": "1.0.0"
 }

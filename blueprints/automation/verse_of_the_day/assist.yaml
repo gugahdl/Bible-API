@@ -8,7 +8,7 @@ blueprint:
     qualquer passagem ("leia Salmos 23"). A resposta inclui o copyright da
     versão.
   domain: automation
-  source_url: https://github.com/gugahdl/Bible-API/blob/main/blueprints/automation/verse_of_the_day/assist.yaml
+  source_url: https://github.com/gugahdl/Bible-Home-Assistant/blob/main/blueprints/automation/verse_of_the_day/assist.yaml
   input:
     verse_sensor:
       name: Verse sensor / Sensor do versículo

@@ -238,6 +238,6 @@ if (!customElements.get("verse-of-the-day-card")) {
       : "Bible verse of the day in three styles: classic, elegant or compact.",
     preview: true,
     getEntitySuggestion,
-    documentationURL: "https://github.com/gugahdl/Bible-API",
+    documentationURL: "https://github.com/gugahdl/Bible-Home-Assistant",
   });
 }

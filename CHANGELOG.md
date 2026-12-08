@@ -2,6 +2,18 @@
 
 🇧🇷 Português abaixo de cada versão. / English first, Portuguese below each version.
 
+## 3.3.1
+
+**English**
+- The integration's own page now shows its logo. `brand/` had only the icon, so that spot was empty.
+- Integration icon: white cross above "BIBLE".
+- The card is registered at startup, so it always shows in the card picker.
+
+**Português**
+- A página da integração agora mostra o logo. A pasta `brand/` só tinha o ícone, então esse espaço ficava vazio.
+- Ícone da integração: cruz branca acima de "BIBLE".
+- O card é registrado quando o HA inicia, então aparece sempre na lista de cards.
+
 ## 3.3.0
 
 **English**

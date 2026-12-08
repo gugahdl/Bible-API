@@ -8,12 +8,10 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
 from .const import CARD_FILENAME, CARD_URL_BASE, DOMAIN, PLATFORMS
-from .helpers import entry_versions, sensor_unique_id
 from .services import async_register_services
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -61,7 +59,6 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up this entry."""
     hass.data.setdefault(DOMAIN, {})
-    _migrate_primary_unique_id(hass, entry)
     # Imported here: sensor.py imports Home Assistant's sensor component.
     from .sensor import async_create_coordinators
 
@@ -82,25 +79,3 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Reload the config entry when options are updated."""
     await hass.config_entries.async_reload(entry.entry_id)
-
-
-def _migrate_primary_unique_id(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Give the first version's sensor the same unique id scheme as the rest.
-
-    Before 3.3.0 the first tracked version used ``{entry_id}_votd`` with no
-    version suffix. Removing that version then handed its entity (and entity
-    id) to whichever version became first. Renaming it in place keeps the
-    entity id the user already has.
-    """
-    versions = entry_versions(entry)
-    if not versions:
-        return
-    registry = er.async_get(hass)
-    old_entity_id = registry.async_get_entity_id(
-        "sensor", DOMAIN, f"{entry.entry_id}_votd"
-    )
-    new_unique_id = sensor_unique_id(entry.entry_id, versions[0])
-    if old_entity_id and not registry.async_get_entity_id(
-        "sensor", DOMAIN, new_unique_id
-    ):
-        registry.async_update_entity(old_entity_id, new_unique_id=new_unique_id)

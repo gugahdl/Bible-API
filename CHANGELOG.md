@@ -4,7 +4,7 @@
 
 ## 1.0.0
 
-First stable release. Earlier test releases (2.x and 3.x) were removed; everything they had is here.
+First stable release.
 
 **English**
 - **Verse of the day sensor** for each Bible version you pick, with `text`, `reference`, `url`, `copyright`, `version`, `date`, `image_url` and `image_attribution` attributes. Uses YouVersion's `/v1/verse-of-the-days/{day}` endpoint.
@@ -19,7 +19,6 @@ First stable release. Earlier test releases (2.x and 3.x) were removed; everythi
 - **Download diagnostics** with the App Key and verse text hidden. `text`, `html` and `copyright` are not written to the history database.
 - Listed as a service ("Add service"). Integration icon and logo in `brand/` (Home Assistant 2026.3 or newer).
 - Interface, card and README in English and Brazilian Portuguese. Minimum Home Assistant 2024.11.0. Automated checks: hassfest, HACS and tests.
-- Moving from the old `youversion` domain: see "Upgrading" in the README.
 
 **Português**
 - **Sensor do versículo do dia** para cada versão da Bíblia que você escolher, com os atributos `text`, `reference`, `url`, `copyright`, `version`, `date`, `image_url` e `image_attribution`. Usa o endereço `/v1/verse-of-the-days/{day}` da YouVersion.
@@ -34,4 +33,3 @@ First stable release. Earlier test releases (2.x and 3.x) were removed; everythi
 - **Baixar diagnóstico** com a App Key e o texto do versículo escondidos. `text`, `html` e `copyright` não são gravados no banco de histórico.
 - Aparece como serviço ("Adicionar serviço"). Ícone e logo da integração em `brand/` (Home Assistant 2026.3 ou mais novo).
 - Interface, card e README em inglês e português do Brasil. Home Assistant mínimo 2024.11.0. Verificações automáticas: hassfest, HACS e testes.
-- Vindo do domínio antigo `youversion`: veja "Atualizando" no README.

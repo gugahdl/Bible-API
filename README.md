@@ -361,23 +361,6 @@ recorder:
 
 ---
 
-## Upgrading from an older release of this project
-
-Releases before **1.0.0** used the folder/domain name `youversion` (matching
-the API this project talks to, not any product name of ours). That has been
-renamed to `verse_of_the_day` so the project isn't identified by that
-company's name. Home Assistant treats this as a different integration, so:
-
-1. Remove the old entries under **Settings → Devices & services** (they'll be
-   named "YouVersion...").
-2. In HACS, remove the custom repository for this project, then add it again
-   (same URL) so it picks up the new folder cleanly.
-3. Restart Home Assistant.
-4. Add the integration again as described above (App Key + versions) —
-   picking the same versions you had before restores the same entity ids.
-
----
-
 ## License
 
 [MIT](LICENSE). Bible text belongs to YouVersion and the respective

@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/gugahdl/Bible-API/main/logo.png" width="120" alt="Livro aberto">
+  <img src="https://raw.githubusercontent.com/gugahdl/Bible-Home-Assistant/main/logo.png" width="120" alt="Livro aberto">
 </p>
 
 # 📖 Versículo do Dia para Home Assistant
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
-[![Validate](https://github.com/gugahdl/Bible-API/actions/workflows/validate.yml/badge.svg)](https://github.com/gugahdl/Bible-API/actions/workflows/validate.yml)
+[![Validate](https://github.com/gugahdl/Bible-Home-Assistant/actions/workflows/validate.yml/badge.svg)](https://github.com/gugahdl/Bible-Home-Assistant/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 🇺🇸 **[Read in English](README.md)**
@@ -68,12 +68,12 @@ Se algo neste repositório ou na documentação parecer um lançamento oficial,
 
 ## Instalação (HACS)
 
-[![Abrir o Home Assistant e este repositório no HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=gugahdl&repository=Bible-API&category=integration)
+[![Abrir o Home Assistant e este repositório no HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=gugahdl&repository=Bible-Home-Assistant&category=integration)
 
 O botão acima adiciona o repositório ao HACS com um clique. Ou manualmente:
 
 1. No HACS, abra o menu de três pontos → **Repositórios personalizados**.
-2. Adicione `https://github.com/gugahdl/Bible-API` com a categoria
+2. Adicione `https://github.com/gugahdl/Bible-Home-Assistant` com a categoria
    **Integração**.
 3. Procure **Bible Verse of the Day** no HACS e baixe.
 4. **Reinicie o Home Assistant.**
@@ -267,7 +267,7 @@ Ações**.
 
 Importe o blueprint, escolha o sensor do versículo e salve:
 
-[![Importar o blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fgugahdl%2FBible-API%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fverse_of_the_day%2Fassist.yaml)
+[![Importar o blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fgugahdl%2FBible-Home-Assistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fverse_of_the_day%2Fassist.yaml)
 
 Depois pergunte ao Assist, em português ou inglês:
 

@@ -1,10 +1,7 @@
 """Helpers shared by the config flow and the sensor platform.
 
-One config entry can track several Bible versions (since v2.2.0). The tracked
-versions live in the entry's options under CONF_VERSIONS / CONF_VERSION_NAMES.
-Entries created by versions <= 2.1.0 stored a single version under the legacy
-CONF_VERSION / CONF_VERSION_NAME keys (in options, or in data for the very
-first releases); these helpers read both layouts so old entries keep working.
+One config entry can track several Bible versions. The tracked versions live
+in the entry's options under CONF_VERSIONS / CONF_VERSION_NAMES.
 """
 from __future__ import annotations
 
@@ -13,13 +10,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import (
-    CONF_VERSION,
-    CONF_VERSION_NAME,
-    CONF_VERSION_NAMES,
-    CONF_VERSIONS,
-    DOMAIN,
-)
+from .const import CONF_VERSION_NAMES, CONF_VERSIONS, DOMAIN
 
 
 def _to_int(value: Any) -> int | None:
@@ -36,11 +27,8 @@ def entry_versions(entry: ConfigEntry) -> list[int]:
     Duplicates and invalid values are dropped. The first item is the entry's
     "primary" version (see sensor._unique_id_for).
     """
-    raw = entry.options.get(CONF_VERSIONS)
-    if raw is None:
-        legacy = entry.options.get(CONF_VERSION, entry.data.get(CONF_VERSION))
-        raw = [legacy] if legacy is not None else []
-    elif not isinstance(raw, (list, tuple)):
+    raw = entry.options.get(CONF_VERSIONS) or []
+    if not isinstance(raw, (list, tuple)):
         raw = [raw]
 
     versions: list[int] = []
@@ -61,14 +49,6 @@ def entry_version_names(entry: ConfigEntry) -> dict[int, str]:
             version_id = _to_int(key)
             if version_id is not None and label:
                 names[version_id] = str(label)
-
-    legacy_name = entry.options.get(
-        CONF_VERSION_NAME, entry.data.get(CONF_VERSION_NAME)
-    )
-    if legacy_name:
-        versions = entry_versions(entry)
-        if versions and versions[0] not in names:
-            names[versions[0]] = str(legacy_name)
 
     return names
 

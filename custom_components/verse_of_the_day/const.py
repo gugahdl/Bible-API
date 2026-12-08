@@ -3,11 +3,9 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-# Renamed from "youversion" in v3.0.0 -- this is an independent, unofficial
-# client of the YouVersion Platform API and should not be named after that
-# company. Renaming this changes the integration's identity in Home
-# Assistant: existing config entries under the old domain will not carry
-# over automatically (see "Upgrading from an older release" in the README).
+# An independent, unofficial client of the YouVersion Platform API, so it is
+# not named after that company. Changing the domain changes the
+# integration's identity in Home Assistant.
 DOMAIN = "verse_of_the_day"
 PLATFORMS = ["image", "sensor"]
 
@@ -20,17 +18,15 @@ CARD_FILENAME = "verse-of-the-day-card.js"
 CONF_APP_KEY = "app_key"
 CONF_LANGUAGE = "language"
 
-# Config-entry OPTIONS keys (current, since v2.2.0): one entry -- one App Key
+# Config-entry OPTIONS keys: one entry -- one App Key
 # -- can track several Bible versions at once (each gets its own device and
 # sensor). CONF_VERSIONS is the list of tracked ids; CONF_VERSION_NAMES maps
 # each id (as a string) to its short display label (e.g. "NVI").
 CONF_VERSIONS = "versions"
 CONF_VERSION_NAMES = "version_names"
 
-# Legacy options keys, written by versions <= 2.1.0 (one version per entry).
-# Kept only so entries created before v2.2.0 keep working -- see helpers.py.
+# Form field where the user picks the versions to track.
 CONF_VERSION = "version"
-CONF_VERSION_NAME = "version_name"
 
 # This project fetches Bible text from the YouVersion Platform API
 # (https://developers.youversion.com). It is an independent, unofficial

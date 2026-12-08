@@ -364,23 +364,6 @@ recorder:
 
 ---
 
-## Atualizando de uma versão antiga deste projeto
-
-Versões anteriores à **1.0.0** usavam a pasta/domínio `youversion` (o nome da
-API usada, não um nome de produto nosso). Ele foi trocado para
-`verse_of_the_day` para o projeto não ser identificado pelo nome daquela
-empresa. O Home Assistant trata isso como outra integração, então:
-
-1. Remova as entradas antigas em **Configurações → Dispositivos e serviços**
-   (com nome "YouVersion...").
-2. No HACS, remova o repositório personalizado deste projeto e adicione de
-   novo (mesmo endereço), para ele pegar a pasta nova.
-3. Reinicie o Home Assistant.
-4. Adicione a integração de novo, como descrito acima (App Key + versões).
-   Escolhendo as mesmas versões de antes, os mesmos ids de entidade voltam.
-
----
-
 ## Licença
 
 [MIT](LICENSE). O texto bíblico pertence à YouVersion e às respectivas

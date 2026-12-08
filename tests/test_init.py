@@ -16,8 +16,6 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 from custom_components.verse_of_the_day.const import (
     API_BASE_URL,
     CONF_APP_KEY,
-    CONF_VERSION,
-    CONF_VERSION_NAME,
     CONF_VERSION_NAMES,
     CONF_VERSIONS,
     DOMAIN,
@@ -33,17 +31,13 @@ def _entry(**options) -> MockConfigEntry:
     return MockConfigEntry(domain=DOMAIN, data={CONF_APP_KEY: "key"}, options=options)
 
 
-def test_entry_versions_current_and_legacy() -> None:
-    """Both the multi-version and the pre-2.2.0 layouts are read."""
+def test_entry_versions() -> None:
+    """Tracked versions are read in order, without duplicates."""
     current = _entry(
         **{CONF_VERSIONS: [129, "212", 129], CONF_VERSION_NAMES: {"129": "NVI"}}
     )
     assert entry_versions(current) == [129, 212]
     assert entry_version_names(current) == {129: "NVI"}
-
-    legacy = _entry(**{CONF_VERSION: "129", CONF_VERSION_NAME: "NVI"})
-    assert entry_versions(legacy) == [129]
-    assert entry_version_names(legacy) == {129: "NVI"}
 
     assert entry_versions(_entry()) == []
 
@@ -210,27 +204,6 @@ async def test_card_skipped_without_frontend(hass: HomeAssistant) -> None:
     hass.http = None
     await _async_register_card(hass)
     assert not hass.data.get(DOMAIN, {}).get("card_registered")
-
-
-async def test_primary_unique_id_migrated(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
-) -> None:
-    """The old unsuffixed unique id is renamed in place, keeping the entity id."""
-    from homeassistant.helpers import entity_registry as er
-
-    _mock_api(aioclient_mock, "JHN.3.16", "João 3:16")
-    entry = _entry(**{CONF_VERSIONS: [129], CONF_VERSION_NAMES: {"129": "NVI"}})
-    entry.add_to_hass(hass)
-    registry = er.async_get(hass)
-    old = registry.async_get_or_create(
-        "sensor", DOMAIN, f"{entry.entry_id}_votd",
-        config_entry=entry, suggested_object_id="nvi_verse_of_the_day",
-    )
-    assert await hass.config_entries.async_setup(entry.entry_id)
-    await hass.async_block_till_done()
-    migrated = registry.async_get(old.entity_id)
-    assert migrated.unique_id == f"{entry.entry_id}_votd_129"
-    assert hass.states.get(old.entity_id).attributes["version"] == "NVI"
 
 
 async def test_unauthorized_starts_reauth(

@@ -2,7 +2,7 @@
 
 🇧🇷 Português abaixo de cada versão. / English first, Portuguese below each version.
 
-## 3.3.3
+## 3.4.0
 
 **English**
 - The card is named "Bible - Verse of the Day" in the card picker.
